@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Requests\dashboard;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class FeaturesRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'title'=>['string','min:5','max:20'],
+            'description'=>['string','min:10'],
+            'icon'=>['string'],
+            'status'=>['in:1,0'],
+        ];
+    }
+}
