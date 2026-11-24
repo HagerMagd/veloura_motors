@@ -177,7 +177,7 @@
 
                                 <td>
 
-                                    {{ $car->brand->name }}
+                                    {{ $car->brand->name  ?? 'No Brand'}}
 
                                 </td>
 

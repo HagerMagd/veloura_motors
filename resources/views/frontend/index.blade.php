@@ -85,8 +85,7 @@
     <img src="{{ asset('assets/images/sell-car.jpg') }}"
          alt="{{ $car->name }}">
 
-@endif    <img src="{{ asset('uploads/' . ($car->carimages->first()?->path ?? 'assets/images/sell-car.jpg')) }}"
-     alt="{{ $car->name }}">
+@endif   
                                 <span class="car-badge">Latest</span>
                             </div>
                             <div class="car-content">
@@ -311,26 +310,51 @@
     </section>
 
     <!-- Brands -->
-    <section class="brands-section py-5">
-        <div class="container">
-            <h2 class="section-title text-center mb-4">Our Premium Brands</h2>
+ <section class="brands-section">
+    <div class="container">
 
-            <div class="row text-center g-4">
+        <div class="brands-heading">
+            <span class="brands-eyebrow">DISCOVER EXCELLENCE</span>
 
-                @foreach ($brands as $brand)
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <div class="brand-card">
-                            <img src="{{ asset('uploads/'.$brand->logo_path )}}" alt="{{ $brand->name }}" class="brand-logo">
+            <h2 class="section-title">Our Premium Brands</h2>
 
-                            <h6>{{ $brand->name }}</h6>
-                        </div>
+            <span class="brands-title-line"></span>
+
+            <p>Exceptional brands. Extraordinary journeys.</p>
+        </div>
+
+        <div class="brands-track">
+
+            @foreach ($brands as $brand)
+                <a href="{{ route('show.brand',$brand->id)}}"
+                   class="brand-card"
+                   aria-label="Explore {{ $brand->name }} cars">
+
+                    <div class="brand-logo-circle">
+
+                        <img
+                            src="{{ asset('uploads/' . $brand->logo_path) }}"
+                            alt="{{ $brand->name }}"
+                            class="brand-logo"
+                            loading="lazy"
+                        >
+
                     </div>
-                @endforeach
 
-            </div>
+                    <h3 class="brand-name">{{ $brand->name }}</h3>
+
+                    <span class="brand-explore">
+                        EXPLORE
+                        <i class="bi bi-arrow-up-right"></i>
+                    </span>
+
+                </a>
+            @endforeach
+
         </div>
-        </div>
-    </section>
+
+    </div>
+</section>
 
     <section class="sell-section">
         <div class="container text-center">

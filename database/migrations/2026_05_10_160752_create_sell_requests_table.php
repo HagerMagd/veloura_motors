@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('model');
             $table->year('year');
             $table->decimal('price');
-            $table->string('status')->default(0);
+            $table->tinyInteger('status')->default(0);
             $table->text('message')->nullable();
 
             $table->timestamps();

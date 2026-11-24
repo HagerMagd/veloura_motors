@@ -20,7 +20,7 @@ class CarController extends Controller
      */
     public function index()
     {
-        $cars = Car::latest()->paginate(9);
+        $cars = Car::with('brand')->latest()->paginate(9);
         return view('admin_dasboard.cars', compact('cars'));
     }
 

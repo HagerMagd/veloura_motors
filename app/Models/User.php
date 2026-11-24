@@ -19,7 +19,7 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = ['name','email','address','status','phone'];
+    protected $fillable = ['name','email','address','status','phone','image','password'];
     
 
     /**
@@ -47,4 +47,11 @@ class User extends Authenticatable
     public function bookingRequests(){
          return $this->hasMany(BookingRequest::class);
     }
+    public function SellRequests(){
+         return $this->hasMany(SellRequest::class);
+    }
+    public function buyRequests()
+{
+    return $this->hasMany(BuyRequest::class, 'buyer_id');
+}
 }

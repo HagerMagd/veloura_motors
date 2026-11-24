@@ -199,17 +199,17 @@
                             Add New Car
                         </a>
 
-                        <a href="#" class="btn-dashboard text-center">
+                        <a href="{{route('dashboard.brand.create')}}" class="btn-dashboard text-center">
                             <i class="bi bi-tags"></i>
                             Add Brand
                         </a>
 
-                        <a href="#" class="btn-dashboard text-center">
+                        <a href="{{route('dashboard.testimonial.create')}}" class="btn-dashboard text-center">
                             <i class="bi bi-chat-square-text"></i>
                             Add Testimonial
                         </a>
 
-                        <a href="#" class="btn-dashboard text-center">
+                        <a href="{{route('dashboard.hero-section.index')}}" class="btn-dashboard text-center">
                             <i class="bi bi-images"></i>
                             Edit Hero Section
                         </a>
@@ -233,7 +233,7 @@
                         Latest Messages
                     </h4>
 
-                    <a href="#" class="btn btn-dashboard">
+                    <a href="{{route('dashboard.contact.index')}}" class="btn btn-dashboard">
                         View All
                     </a>
 

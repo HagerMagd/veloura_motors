@@ -19,8 +19,19 @@
 
                             <div class="car-image">
 
-                                <img src="{{ asset( $latest_car->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
-                                    alt="{{  $latest_car->name }}">
+                               
+@php
+    $imagePath = $latest_car->carimages->first()?->path;
+@endphp
+
+<img
+    src="{{ $imagePath
+        ? asset('uploads/' . $imagePath)
+        : asset('assets/images/sell-car.jpg') }}"
+    alt="{{ $latest_car->name }}"
+>
+
+
 
                                 
 

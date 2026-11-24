@@ -40,7 +40,7 @@
 
             <i class="bi bi-envelope-fill"></i>
 
-            <span class="badge-count">5</span>
+            <span class="badge-count"></span>
 
         </div>
 

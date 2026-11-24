@@ -27,6 +27,7 @@
     <div class="container">
 
         <div class="row g-4">
+            
 
             @forelse ($brands->cars as $car)
 
@@ -37,10 +38,12 @@
                         <!-- Image -->
                         <div class="car-image">
 
-                            <img 
-                                src="{{ asset($car->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
-                                alt="{{ $car->name }}"
-                            >
+                            <img
+    src="{{ $car->carimages->first()
+        ? asset('uploads/' . $car->carimages->first()->path)
+        : asset('assets/images/sell-car.jpg') }}"
+    alt="{{ $car->name }}"
+>
 
                             <span class="car-badge">
                                 {{ $brands->name }}
@@ -93,6 +96,7 @@
                     <h4>No cars available for this brand.</h4>
 
                 </div>
+                
 
             @endforelse
 

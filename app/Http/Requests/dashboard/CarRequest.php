@@ -32,9 +32,9 @@ class CarRequest extends FormRequest
             'fuel_type' => ['required'],
             'desc' => ['string', 'nullable'],
             'brand_id' => ['required', 'string'],
-            'status' => ['required','in:1,0'],
-            'featured' => ['required','in:1,0'],
-            'images' => ['required', 'array','max:5'],
+            'status' => ['required', 'in:1,0'],
+            'featured' => ['required', 'in:1,0'],
+            'images' => ['required', 'array', 'max:5'],
             'images.*' => [
                 'image',
                 'mimes:jpg,png,jpeg,gif,svg',

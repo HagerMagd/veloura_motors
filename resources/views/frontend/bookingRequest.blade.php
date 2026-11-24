@@ -13,7 +13,8 @@
 
                 <div class="car-summary-card">
 
-                    <img src="{{ asset($car->carimages->first()->path) }}"
+                    <img src="{{$car->carimages->first() ? asset($car->carimages->first()->path) :
+                    "No Images" }}"
                         class="img-fluid rounded-4 mb-4 main-booking-img"
                         alt="Car Image">
 
@@ -50,73 +51,120 @@
             </div>
 
             <!-- Booking Form -->
-            <div class="col-lg-7">
+            
+<!-- Booking Form -->
+<div class="col-lg-7">
 
-                <div class="booking-form-card">
+    @auth
+        <div class="booking-form-card">
 
-                    <h2 class="mb-4">
-                        Request This Car
-                    </h2>
+            <h2 class="mb-4">
+                Request This Car
+            </h2>
+            @if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 
-                    <form action="" method="POST">
+            <form action="{{ route('booking.request', $car->id) }}" method="POST">
+                @csrf
 
-                        @csrf
+                <div class="row g-4">
+                
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
 
-                        <div class="row g-4">
+                        <input
+                            type="text"
+                            name="name"
+                            class="form-control custom-input"
+                            placeholder="Enter your name"
+                            value="{{ old('name', auth()->user()->name) }}"
+                            required
+                        >
+                    </div>
 
-                            <div class="col-md-6">
-                                <label class="form-label">
-                                    Full Name
-                                </label>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone Number</label>
 
-                                <input type="text"
-                                    class="form-control custom-input"
-                                    placeholder="Enter your name">
-                            </div>
+                        <input
+                            type="tel"
+                            name="phone"
+                            class="form-control custom-input"
+                            placeholder="Enter your phone"
+                            value="{{ old('phone',auth()->user()->phone) }}"
+                            required
+                        >
+                    </div>
 
-                            <div class="col-md-6">
-                                <label class="form-label">
-                                    Phone Number
-                                </label>
+                    <div class="col-12">
+                        <label class="form-label">Email Address</label>
 
-                                <input type="text"
-                                    class="form-control custom-input"
-                                    placeholder="Enter your phone">
-                            </div>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control custom-input"
+                            placeholder="Enter your email"
+                            value="{{ old('email', auth()->user()->email) }}"
+                            required
+                        >
+                    </div>
 
-                            <div class="col-12">
-                                <label class="form-label">
-                                    Email Address
-                                </label>
+                    <div class="col-12">
+                        <label class="form-label">Message</label>
 
-                                <input type="email"
-                                    class="form-control custom-input"
-                                    placeholder="Enter your email">
-                            </div>
+                        <textarea
+                            name="messege"
+                            rows="5"
+                            class="form-control custom-input"
+                            placeholder="I want to book this car..."
+                        >{{ old('message') }}</textarea>
+                    </div>
 
-                            <div class="col-12">
-                                <label class="form-label">
-                                    Message
-                                </label>
-
-                                <textarea rows="5"
-                                    class="form-control custom-input"
-                                    placeholder="I want to book this car..."></textarea>
-                            </div>
-
-                            <div class="col-12">
-                                <button class="btn booking-btn w-100">
-                                    Send Request
-                                </button>
-                            </div>
-
-                        </div>
-
-                    </form>
+                    <div class="col-12">
+                        <button type="submit" class="btn booking-btn w-100">
+                            <i class="bi bi-send me-2"></i>
+                            Send Request
+                        </button>
+                    </div>
 
                 </div>
+            </form>
 
+        </div>
+
+    @else
+
+        <div class="booking-login-card text-center">
+
+            <div class="booking-login-icon">
+                <i class="bi bi-person-lock"></i>
             </div>
+
+            <h3>Ready to Book Your Dream Car?</h3>
+
+            <p>
+                Please log in to your account to submit a booking request
+                and take the next step toward your dream car.
+            </p>
+
+            <a href="{{ route('login') }}" class="btn booking-login-btn">
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Log In to Continue
+            </a>
+
+            <div class="booking-register-link">
+                Don't have an account?
+                <a href="{{ route('register') }}">Create one</a>
+            </div>
+
+        </div>
+
+    @endauth
+
+</div>
+
 
         </div>
 

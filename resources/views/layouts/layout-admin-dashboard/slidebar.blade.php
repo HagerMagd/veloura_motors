@@ -190,7 +190,7 @@
 
             <ul class="submenu">
 
-                <li><a href="#">All Requests</a></li>
+                <li><a href="{{route('dashboard.sell-requests.index')}}">All Requests</a></li>
 
             </ul>
 
@@ -216,7 +216,7 @@
 
             <ul class="submenu">
 
-                <li><a href="#">All Bookings</a></li>
+                <li><a href="{{route('dashboard.booking-requests.index')}}">All Bookings</a></li>
 
             </ul>
 
@@ -242,7 +242,7 @@
 
             <ul class="submenu">
 
-                <li><a href="#">All Users</a></li>
+                <li><a href="{{route('dashboard.users.index')}}">All Users</a></li>
 
             </ul>
 

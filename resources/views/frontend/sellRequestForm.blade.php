@@ -31,24 +31,28 @@
                         <div class="col-md-6">
                             <label class="form-label">Full Name</label>
                             <input type="text" class="form-control custom-input" placeholder="Enter your full name"
-                                name="name" value="{{ old('name') }}">
-                        </div>
+                                name="name" value="{{ auth()->user()->name }}">
+                        </div> 
                         @error('name')
                             <div class="text-danger mt-1">
                                 {{ $message }}
                             </div>
                         @enderror
 
+                        
+                        
                         <div class="col-md-6">
                             <label class="form-label">Phone Number</label>
                             <input type="text" class="form-control custom-input" placeholder="Enter your phone number"
-                                name="phone" value="{{ old('phone') }}">
+                                name="phone" value="{{ auth()->user()->phone }}">
                         </div>
                         @error('phone')
                             <div class="text-danger mt-1">
                                 {{ $message }}
                             </div>
                         @enderror
+
+
 
                         <div class="col-md-6">
                             <label class="form-label">Car Brand</label>

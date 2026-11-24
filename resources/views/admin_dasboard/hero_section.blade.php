@@ -19,7 +19,7 @@
 
         </div>
 
-        <a href="#"
+        <a href="{{route('dashboard.home')}}"
            class="btn btn-secondary">
 
             <i class="bi bi-arrow-left me-2"></i>

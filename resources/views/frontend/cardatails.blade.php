@@ -17,12 +17,12 @@
             <div class="col-lg-7">
                  @if ($car_datalis->carimages->count() > 0 )
                  <div class="main-car-image">
-                    <img src="{{ asset($car_datalis->carimages->first()->path) }}" alt="Car Image">
+                    <img src="{{ asset('uploads/'.$car_datalis->carimages->first()->path) }}" alt="Car Image">
                 </div>
                 <div class="row g-3 mt-3">
-                    @foreach ($car_datalis->carimages as $image  )
+                    @foreach ($car_datalis->carimages->skip(1) as $image  )
                          <div class="col-3">
-                        <img src="{{ asset($image->path) }}" class="gallery-img" alt="">
+                        <img src="{{ asset('uploads/'.$image->path) }}" class="gallery-img" alt="">
                     </div>
                     @endforeach
                     
@@ -96,7 +96,7 @@
                     <!-- Buttons -->
                     <div class="car-buttons">
 
-                        <a href="{{route('booking.request',$car_datalis->id)}}" class="btn btn-dark btn-lg w-100">
+                        <a href="{{route('booking.request.form',$car_datalis->id)}}" class="btn btn-dark btn-lg w-100">
                             Book Now
                         </a>
 

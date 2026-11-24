@@ -19,25 +19,46 @@ class SellRequestController extends Controller
     public function index() {}
 
 
-    public function store(SellCarRequest $request)
-    {
+   public function store(SellCarRequest $request)
+{
+    DB::beginTransaction();
 
+    try {
 
-        DB::beginTransaction();
-        try {
-            $sellcar = SellRequest::create($request->validated());
-            $images = ImageManager::uploadImages($request->images, 'sellcars');
-            if($request->hasFile('images')){
-                 foreach ($images as $image) {
-                $sellcar->sellImages()->create(['image_path' => $image]);
+        $data = $request->validated();
+
+        $data['user_id'] = auth()->id();
+
+        unset($data['images']);
+
+        $sellcar = SellRequest::create($data);
+
+        if ($request->hasFile('images')) {
+
+            $images = ImageManager::uploadImages(
+                $request->images,
+                'sellcars'
+            );
+
+            foreach ($images as $image) {
+                $sellcar->sellImages()->create([
+                    'image_path' => $image
+                ]);
             }
-            }
-           
-            DB::commit();
-            return redirect()->back()->with('success', 'Your request has been successfully received');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Please Try Again ! ');
         }
+
+        DB::commit();
+
+        return redirect()->back()->with(
+            'success',
+            'Your request has been successfully received'
+        );
+
+    } catch (\Throwable $th) {
+
+        DB::rollBack();
+
+        dd($th->getMessage());
     }
+}
 }

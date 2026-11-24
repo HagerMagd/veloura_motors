@@ -19,7 +19,7 @@
 
                             <div class="car-image">
 
-                                <img src="{{ asset( $featuredCar->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
+                                <img src="{{ asset( 'uploads/'.$featuredCar->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
                                     alt="{{  $featuredCar->name }}">
 
                                 

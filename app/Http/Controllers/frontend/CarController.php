@@ -20,15 +20,24 @@ class CarController extends Controller
                 return view('frontend.featuredcars',compact('featuredCars'));
 
     }
-    public function latestcar(){
+      public function latestcar(){
     $latest_cars = Car::with('carimages')->where('status', 1)->latest()->paginate(9);
+    
         return view('frontend.latestcars',compact('latest_cars'));
     }
 
-    public function showBrandCars($id){
-    $brands=Brand::with('cars.carimages')->findOrFail($id);
-        return view('frontend.brands',compact('brands'));
-    }
+   public function showBrandCars($id)
+{
+    $brands = Brand::with([
+        'cars'=>function($query){
+            $query->with('carimages')
+            ->latest();
+
+        }
+    ])->findOrFail($id);
+
+    return view('frontend.brands', compact('brands'));
+}
     public function showcardatails($id){
         $car_datalis=Car::with(['carimages','brand'])->findOrFail($id);
         return view('frontend.cardatails',compact('car_datalis'));

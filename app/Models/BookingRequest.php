@@ -10,7 +10,7 @@ class BookingRequest extends Model
 {
     /** @use HasFactory<\Database\Factories\BookingRequestFactory> */
     use HasFactory;
-    protected $fillable = ['messege','ststus','user_id','car_id'];
+    protected $fillable = ['messege','status','user_id','car_id'];
     public function car(){
         return $this->belongsTo(Car::class);
     }

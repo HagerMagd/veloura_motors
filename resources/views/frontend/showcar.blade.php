@@ -19,7 +19,7 @@ Car Datails
 
                     <div class="car-image">
 
-                        <img src="{{ asset($car->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
+                        <img src="{{ asset('uploads/'.$car->carimages->first()->path ?? 'assets/images/sell-car.jpg') }}"
                             alt="{{ $car->name }}">
 
 

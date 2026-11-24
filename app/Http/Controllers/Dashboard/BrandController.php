@@ -16,18 +16,18 @@ class BrandController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {
+{
+    $brands = Brand::latest()->get();
 
-
-        return view('admin_dasboard.brands');
-    }
-
+    return view('admin_dasboard.createbrand', compact('brands'));
+}
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        return view('admin_dasboard.createbrand');
+        $brands = Brand::latest()->get();
+        return view('admin_dasboard.createbrand',compact('brands'));
     }
 
     /**
@@ -74,39 +74,71 @@ class BrandController extends Controller
      * Update the specified resource in storage.
      */
     public function update(UpdateBrandRequest $request, string $id)
-    {
+{
+    DB::beginTransaction();
 
-        DB::beginTransaction();
-        try {
-            $brand = Brand::findOrFail($id);
-            $brand->update($request->safe()->except('_token', '_method', 'logo_path'));
-            if ($request->hasFile('logo_path')) {
+    try {
+        $brand = Brand::findOrFail($id);
+
+        $brand->update(
+            $request->safe()->except([
+                '_token',
+                '_method',
+                'logo_path',
+            ])
+        );
+
+        if ($request->hasFile('logo_path')) {
+            $newImage = ImageManager::generateImageName(
+                $request->file('logo_path')
+            );
+
+            $path = ImageManager::storeImageInLocal(
+                $request->file('logo_path'),
+                'brands',
+                $newImage
+            );
+
+            if ($brand->logo_path) {
                 ImageManager::deleteimage($brand->logo_path);
-                $image = ImageManager::generateImageName($request->logo_path);
-                $path = ImageManager::storeImageInLocal($request->logo_path, 'brands', $image);
-                $brand->update([
-                    'logo_path' => $path,
-                ]);
             }
 
-            DB::commit();
-            return redirect()->back()->with('success', 'The Brand Has Been Updateded Successfully ! ');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return redirect()->back()->with('error', $th->getMessage());
+            $brand->update([
+                'logo_path' => $path,
+            ]);
         }
+
+        DB::commit();
+
+        return redirect()
+            ->route('dashboard.brand.index')
+            ->with('success', 'Brand updated successfully!');
+
+    } catch (\Throwable $th) {
+        DB::rollBack();
+
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with('error', 'Unable to update brand. Please try again.');
     }
+}
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        $brand = Brand::findOrFail($id);
-        if (!$brand->logo_path == null) {
-            ImageManager::deleteimage($brand->logo_path);
-        }
-        $brand->delete();
-        return redirect()->back()->with('success', 'The Brand Has Been Deleted Successfully ! ');
+  public function destroy(string $id)
+{
+    $brand = Brand::findOrFail($id);
+
+    if ($brand->logo_path) {
+        ImageManager::deleteimage($brand->logo_path);
     }
+
+    $brand->delete();
+
+    return redirect()
+        ->route('dashboard.brand.index')
+        ->with('success', 'Brand deleted successfully!');
+}
 }
