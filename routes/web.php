@@ -14,6 +14,7 @@ use App\Http\Controllers\Dashboard\ContactController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\FeaturesController;
 use App\Http\Controllers\Dashboard\HeroSectionController;
+use App\Http\Controllers\Dashboard\NotificationsController;
 use App\Http\Controllers\Dashboard\SellRequestController as DashboardSellRequestController;
 use App\Http\Controllers\Dashboard\TestimonialsController;
 use App\Http\Controllers\Dashboard\UsersController;
@@ -166,8 +167,18 @@ Route::middleware(['auth:admin'])
             'contact',
             ContactController::class
         );
-        //sell-requests
 
+        // change message status
+        Route::patch('/contact-read/{id}',[ContactController::class,'markAsRead'])->name('contact.read');
+
+        //get  notifications
+        Route::get('/notifications', [NotificationsController::class, 'index'])
+            ->name('notifications.index');
+        //make notification read
+        Route::patch('notification/{id}/read',[NotificationsController::class,'markRead'])->name('notifiaction.read');
+
+
+        //sell-requests
         Route::resource(
             'sell-requests',
             DashboardSellRequestController::class

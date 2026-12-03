@@ -13,8 +13,8 @@ class ContactController extends Controller
      */
     public function index()
     {
-        $contacts=Contact::paginate(9);
-        return view('admin_dasboard.contact',compact('contacts'));
+        $contacts = Contact::paginate(9);
+        return view('admin_dasboard.contact', compact('contacts'));
     }
 
     /**
@@ -38,7 +38,7 @@ class ContactController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return $id;
     }
 
     /**
@@ -63,5 +63,18 @@ class ContactController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function markAsRead($id)
+    {
+        $contact = Contact::findOrFail($id);
+        if ($contact->is_read == false) {
+            $contact->update(['is_read' => true]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'is_read' => $contact->is_read,
+        ]);
     }
 }

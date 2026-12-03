@@ -52,7 +52,6 @@ class CarController extends Controller
         } catch (\Throwable $th) {
 
             DB::rollBack();
-            dd($th);
 
             return redirect()->back()->with('error', 'Please Try again !');
         }

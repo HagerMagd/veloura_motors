@@ -228,6 +228,7 @@
                                         type="button"
 
                                         class="sell-request-view-btn view-request-btn"
+                                        
 
                                         data-bs-toggle="modal"
 
@@ -237,6 +238,7 @@
                                         {{-- Customer --}}
 
                                         data-name="{{ $sell_request->name }}"
+                                        data-id="{{ $sell_request->id }}"
 
                                         data-phone="{{ $sell_request->phone }}"
 
@@ -933,575 +935,196 @@
 
 {{-- =====================================================================
      JAVASCRIPT
-====================================================================== --}}
+====================================================================== --}}\
 
 @push('js')
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
 
+    // =====================================
+    // VIEW REQUEST - FILL MODAL DATA
+    // =====================================
 
-    /*
-    |--------------------------------------------------------------------------
-    | VIEW REQUEST
-    |--------------------------------------------------------------------------
-    */
+    const viewButtons = document.querySelectorAll('.view-request-btn');
 
-    const viewButtons =
-        document.querySelectorAll('.view-request-btn');
+    const sellRequestModal = document.getElementById('sellRequestModal');
 
+    function fillRequestModal(button) {
 
+        document.getElementById('requestName').textContent = button.dataset.name;
+        document.getElementById('requestPhone').textContent = button.dataset.phone;
+
+        document.getElementById('requestCar').textContent = button.dataset.car;
+        document.getElementById('requestBrand').textContent = button.dataset.brand;
+        document.getElementById('requestYear').textContent = button.dataset.year;
+        document.getElementById('requestModel').textContent = button.dataset.model;
+        document.getElementById('requestMileage').textContent = button.dataset.mileage;
+        document.getElementById('requestTransmission').textContent = button.dataset.transmission;
+        document.getElementById('requestFuel').textContent = button.dataset.fuel;
+        document.getElementById('requestPrice').textContent = '$' + button.dataset.price;
+
+        document.getElementById('requestMessage').textContent = button.dataset.message;
+
+        // STATUS
+        const status = document.getElementById('requestStatus');
+
+        if (button.dataset.status == 0) {
+            status.textContent = 'Pending';
+            status.className = 'sell-request-status pending';
+        } else if (button.dataset.status == 1) {
+            status.textContent = 'Approved';
+            status.className = 'sell-request-status approved';
+        } else {
+            status.textContent = 'Rejected';
+            status.className = 'sell-request-status rejected';
+        }
+
+        // IMAGES
+        let images = [];
+
+        try {
+            images = JSON.parse(button.dataset.images || '[]');
+        } catch (error) {
+            console.error('Invalid images JSON:', error);
+        }
+
+        const mainImage = document.getElementById('mainCarImage');
+
+        const thumbnails = [
+            document.getElementById('thumb1'),
+            document.getElementById('thumb2'),
+            document.getElementById('thumb3')
+        ];
+
+        mainImage.removeAttribute('src');
+        mainImage.style.display = 'none';
+
+        thumbnails.forEach(function (thumb) {
+            thumb.removeAttribute('src');
+            thumb.style.display = 'none';
+            thumb.classList.remove('active');
+        });
+
+        if (images.length > 0) {
+            mainImage.src = images[0];
+            mainImage.style.display = 'block';
+        }
+
+        thumbnails.forEach(function (thumb, index) {
+            if (images[index]) {
+                thumb.src = images[index];
+                thumb.style.display = 'block';
+
+                if (index === 0) {
+                    thumb.classList.add('active');
+                }
+            }
+        });
+    }
+
+    // NORMAL VIEW BUTTONS
     viewButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            fillRequestModal(this);
+        });
+    });
+
+    // =====================================
+    // OPEN REQUEST FROM NOTIFICATION
+    // =====================================
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestId = urlParams.get('sell_request_id');
+
+    if (requestId) {
+
+        const requestButton = Array.from(viewButtons).find(function (button) {
+            return button.dataset.id === requestId;
+        });
+
+        if (requestButton) {
+
+            fillRequestModal(requestButton);
+
+            if (typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(sellRequestModal).show();
+            }
+
+        } else {
+            console.warn('Sell request not found on this page:', requestId);
+        }
+    }
+
+    // =====================================
+    // THUMBNAIL CLICK
+    // =====================================
+
+    document.querySelectorAll('.car-thumb').forEach(function (thumb) {
+
+        thumb.addEventListener('click', function () {
+
+            if (!this.getAttribute('src')) {
+                return;
+            }
+
+            document.getElementById('mainCarImage').src = this.src;
+
+            document.querySelectorAll('.car-thumb').forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            this.classList.add('active');
+        });
+
+    });
+
+    // =====================================
+    // CHANGE STATUS MODAL
+    // =====================================
+
+    const statusButtons = document.querySelectorAll('.change-status-btn');
+
+    const statusSelect = document.getElementById('requestStatusSelect');
+    const statusPreview = document.getElementById('statusPreview');
+    const statusRequestName = document.getElementById('statusRequestName');
+    const changeStatusForm = document.getElementById('changeStatusForm');
+
+    function updateStatusPreview(status) {
+
+        statusPreview.className = 'sell-request-status';
+
+        if (status == '0') {
+            statusPreview.textContent = 'Pending';
+            statusPreview.classList.add('pending');
+        } else if (status == '1') {
+            statusPreview.textContent = 'Approved';
+            statusPreview.classList.add('approved');
+        } else {
+            statusPreview.textContent = 'Rejected';
+            statusPreview.classList.add('rejected');
+        }
+    }
+
+    statusButtons.forEach(function (button) {
 
         button.addEventListener('click', function () {
 
+            statusRequestName.textContent = this.dataset.name;
+            statusSelect.value = this.dataset.status;
 
-            /*
-            |--------------------------------------------------------------------------
-            | CUSTOMER
-            |--------------------------------------------------------------------------
-            */
+            updateStatusPreview(this.dataset.status);
 
-            document.getElementById('requestName').textContent =
-                this.dataset.name;
-
-            document.getElementById('requestPhone').textContent =
-                this.dataset.phone;
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | VEHICLE
-            |--------------------------------------------------------------------------
-            */
-
-            document.getElementById('requestCar').textContent =
-                this.dataset.car;
-
-            document.getElementById('requestBrand').textContent =
-                this.dataset.brand;
-
-            document.getElementById('requestYear').textContent =
-                this.dataset.year;
-
-            document.getElementById('requestModel').textContent =
-                this.dataset.model;
-
-            document.getElementById('requestMileage').textContent =
-                this.dataset.mileage;
-
-            document.getElementById('requestTransmission').textContent =
-                this.dataset.transmission;
-
-            document.getElementById('requestFuel').textContent =
-                this.dataset.fuel;
-
-            document.getElementById('requestPrice').textContent =
-                '$' + this.dataset.price;
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | STATUS
-            |--------------------------------------------------------------------------
-            */
-
-            const status =
-                document.getElementById('requestStatus');
-
-            const statusValue =
-                this.dataset.status;
-
-
-            if (statusValue == 0) {
-
-                status.textContent =
-                    'Pending';
-
-                status.className =
-                    'sell-request-status pending';
-
-            }
-
-            else if (statusValue == 1) {
-
-                status.textContent =
-                    'Approved';
-
-                status.className =
-                    'sell-request-status approved';
-
-            }
-
-            else {
-
-                status.textContent =
-                    'Rejected';
-
-                status.className =
-                    'sell-request-status rejected';
-
-            }
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | MESSAGE
-            |--------------------------------------------------------------------------
-            */
-
-            document.getElementById('requestMessage').textContent =
-                this.dataset.message;
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | IMAGES
-            |--------------------------------------------------------------------------
-            */
-
-            let images = [];
-
-            try {
-
-                images =
-                    JSON.parse(
-                        this.dataset.images || '[]'
-                    );
-
-            }
-
-            catch (error) {
-
-                console.error(
-                    'Invalid images JSON:',
-                    error
-                );
-
-            }
-
-
-            const mainImage =
-                document.getElementById('mainCarImage');
-
-
-            const thumbnails = [
-
-                document.getElementById('thumb1'),
-
-                document.getElementById('thumb2'),
-
-                document.getElementById('thumb3')
-
-            ];
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | RESET IMAGES
-            |--------------------------------------------------------------------------
-            */
-
-            mainImage.src = '';
-
-            mainImage.style.display = 'none';
-
-
-            thumbnails.forEach(function (thumb) {
-
-                thumb.src = '';
-
-                thumb.style.display = 'none';
-
-                thumb.classList.remove('active');
-
-            });
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | MAIN IMAGE
-            |--------------------------------------------------------------------------
-            */
-
-            if (images.length > 0) {
-
-                mainImage.src =
-                    images[0];
-
-                mainImage.style.display =
-                    'block';
-
-            }
-
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | THUMBNAILS
-            |--------------------------------------------------------------------------
-            */
-
-            thumbnails.forEach(function (thumb, index) {
-
-                if (images[index]) {
-
-                    thumb.src =
-                        images[index];
-
-                    thumb.style.display =
-                        'block';
-
-
-                    if (index === 0) {
-
-                        thumb.classList.add('active');
-
-                    }
-
-                }
-
-            });
-
+            changeStatusForm.action = this.dataset.url;
         });
 
     });
 
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | THUMBNAIL CLICK
-    |--------------------------------------------------------------------------
-    */
-
-    document
-        .querySelectorAll('.car-thumb')
-        .forEach(function (thumb) {
-
-            thumb.addEventListener('click', function () {
-
-                if (!this.src) {
-
-                    return;
-
-                }
-
-
-                document.getElementById('mainCarImage').src =
-                    this.src;
-
-
-                document
-                    .querySelectorAll('.car-thumb')
-                    .forEach(function (item) {
-
-                        item.classList.remove('active');
-
-                    });
-
-
-                this.classList.add('active');
-
-            });
-
-        });
-
-
-
-   /*
-|--------------------------------------------------------------------------
-| CHANGE STATUS
-|--------------------------------------------------------------------------
-*/
-
-const statusButtons =
-    document.querySelectorAll('.change-status-btn');
-
-
-const statusSelect =
-    document.getElementById('requestStatusSelect');
-
-
-const statusPreview =
-    document.getElementById('statusPreview');
-
-
-const statusRequestName =
-    document.getElementById('statusRequestName');
-
-
-const changeStatusForm =
-    document.getElementById('changeStatusForm');
-
-
-/*
-|--------------------------------------------------------------------------
-| OPEN STATUS MODAL
-|--------------------------------------------------------------------------
-*/
-
-statusButtons.forEach(function (button) {
-
-    button.addEventListener('click', function () {
-
-
-        /*
-        |----------------------------------------------------------------------
-        | Customer Name
-        |----------------------------------------------------------------------
-        */
-
-        statusRequestName.textContent =
-            this.dataset.name;
-
-
-
-        /*
-        |----------------------------------------------------------------------
-        | Current Status
-        |----------------------------------------------------------------------
-        */
-
-        statusSelect.value =
-            this.dataset.status;
-
-
-        updateStatusPreview(
-            this.dataset.status
-        );
-
-
-
-        /*
-        |----------------------------------------------------------------------
-        | Form Action
-        |----------------------------------------------------------------------
-        */
-
-        changeStatusForm.action =
-            this.dataset.url;
-
+    statusSelect.addEventListener('change', function () {
+        updateStatusPreview(this.value);
     });
 
 });
-
-
-
-/*
-|--------------------------------------------------------------------------
-| STATUS SELECT CHANGE
-|--------------------------------------------------------------------------
-*/
-
-statusSelect.addEventListener('change', function () {
-
-    updateStatusPreview(
-        this.value
-    );
-
-});
-
-
-
-/*
-|--------------------------------------------------------------------------
-| STATUS PREVIEW
-|--------------------------------------------------------------------------
-*/
-
-function updateStatusPreview(status) {
-
-
-    statusPreview.className =
-        'sell-request-status';
-
-
-    if (status == '0') {
-
-        statusPreview.textContent =
-            'Pending';
-
-        statusPreview.classList.add(
-            'pending'
-        );
-
-    }
-
-    else if (status == '1') {
-
-        statusPreview.textContent =
-            'Approved';
-
-        statusPreview.classList.add(
-            'approved'
-        );
-
-    }
-
-    else if (status == '2') {
-
-        statusPreview.textContent =
-            'Rejected';
-
-        statusPreview.classList.add(
-            'rejected'
-        );
-
-    }
-
-}
-
-    /*
-    |--------------------------------------------------------------------------
-    | SAVE STATUS
-    |--------------------------------------------------------------------------
-    */
-
-    saveStatusBtn.addEventListener('click', function () {
-
-
-        if (!currentRequestId) {
-
-            alert(
-                'No sell request selected.'
-            );
-
-            return;
-
-        }
-
-
-        const status =
-            statusSelect.value;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | SEND PATCH REQUEST
-        |--------------------------------------------------------------------------
-        */
-
-        fetch(
-
-            '{{ url('dashboard.sell.status')  }}/'+ currentRequestId,
-
-            {
-
-                method: 'PATCH',
-
-                headers: {
-
-                    'Content-Type':
-                        'application/json',
-
-                    'Accept':
-                        'text/html',
-
-                    'X-CSRF-TOKEN':
-                        '{{ csrf_token() }}'
-
-                },
-
-
-                body: JSON.stringify({
-
-                    status:
-                        status
-
-                })
-
-            }
-
-        )
-
-
-        .then(function (response) {
-
-            if (!response.ok) {
-
-                throw new Error(
-                    'HTTP Error: ' + response.status
-                );
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Controller returns back(), so don't use response.json()
-            |--------------------------------------------------------------------------
-            */
-
-            return response.text();
-
-        })
-
-
-        .then(function () {
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | CLOSE MODAL
-            |--------------------------------------------------------------------------
-            */
-
-            const modalElement =
-                document.getElementById(
-                    'changeStatusModal'
-                );
-
-
-            const modal =
-                bootstrap.Modal.getInstance(
-                    modalElement
-                );
-
-
-            if (modal) {
-
-                modal.hide();
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | RELOAD
-            |--------------------------------------------------------------------------
-            */
-
-            window.location.reload();
-
-        })
-
-
-        .catch(function (error) {
-
-            console.error(
-                'Status update error:',
-                error
-            );
-
-
-            alert(
-                'Failed to update request status.'
-            );
-
-        });
-
-    });
-
-});
-
 </script>
 
 @endpush

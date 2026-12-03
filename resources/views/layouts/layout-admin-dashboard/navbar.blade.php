@@ -24,25 +24,49 @@
 
         </div>
 
-        <!-- Notification -->
+     <!-- Notification -->
 
-        <div class="nav-icon">
 
-            <i class="bi bi-bell-fill"></i>
+<div class="nav-icon notification-wrapper">
 
-            <span class="badge-count">3</span>
+    <button type="button"
+            class="notification-toggle"
+            id="notificationToggle"
+            aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+    </button>
 
-        </div>
+    @if($unreadNotificationsCount > 0)
+        <span class="badge-count" id="unreadNotificationsCount">
+            {{ $unreadNotificationsCount }}
+        </span>
+    @endif
 
-        <!-- Message -->
+    @include('layouts.layout-admin-dashboard.notifications')
 
-        <div class="nav-icon">
+</div>
 
-            <i class="bi bi-envelope-fill"></i>
 
-            <span class="badge-count"></span>
+        
+<!-- Message -->
 
-        </div>
+
+<div class="nav-icon message-wrapper">
+
+    <button type="button" class="message-toggle" id="messageToggle">
+        <i class="bi bi-envelope envelope-closed"></i>
+        <i class="bi bi-envelope-open envelope-open"></i>
+    </button>
+
+    <span class="badge-count" id="unreadMessagesCount">
+        {{ \App\Models\Contact::where('is_read', false)->count() }}
+    </span>
+
+    @include('layouts.layout-admin-dashboard.messages')
+
+</div>
+
+
 
         <!-- Profile -->
 
@@ -97,3 +121,43 @@
     </div>
 
 </nav>
+
+@push('js')
+
+<script>
+    const messageToggle = document.getElementById('messageToggle');
+const messagesDropdown = document.getElementById('messagesDropdown');
+
+messageToggle.addEventListener('click', function () {
+
+    messagesDropdown.style.display =
+        messagesDropdown.style.display === 'block'
+            ? 'none'
+            : 'block';
+
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+
+    if (notificationToggle && notificationsDropdown) {
+
+        notificationToggle.addEventListener('click', function () {
+
+            notificationsDropdown.style.display =
+                notificationsDropdown.style.display === 'block'
+                    ? 'none'
+                    : 'block';
+
+        });
+
+    }
+
+});
+</script>
+
+    
+@endpush
